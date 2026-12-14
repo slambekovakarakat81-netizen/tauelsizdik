@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="kk">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16 Желтоқсан — Тәуелсіздік күні | 4-сынып ойындары</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js дыбыс эффектілері үшін -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Nunito & Fredoka (кириллица қолдауы бар анық, мультяжды қаріптер) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sky-blue: #00AFCA;
+      --sky-dark: #007E96;
+      --sun-gold: #FEC50C;
+      --sun-orange: #F59E0B;
+      --mint: #10B981;
+      --coral: #FF5A5F;
+      --purple: #8B5CF6;
+      --ink: #12263A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(254, 197, 12, 0.35) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.45) 0%, transparent 28%),
+        linear-gradient(180deg, #19C6E2 0%, #5CE1F5 48%, #FFF7D6 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Мультяжды қалың жиек пен көлемді көлеңке */
+    .toon-card {
+      background: #FFFFFF;
+      border: 4px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 0 8px 0 var(--ink), 0 14px 28px rgba(18, 38, 58, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .toon-btn {
+      border: 3.5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 5px 0 var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toon-btn::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      height: 30%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+
+    .toon-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+
+    .toon-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .toon-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .toon-badge {
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 999px;
+    }
+
+    /* Қалқып тұратын бұлттар мен күн сәулесі */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-10px) translateX(8px); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.78); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .float-cloud {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    .spin-sun {
+      animation: spinSlow 28s linear infinite;
+    }
+
+    .pop-in {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .shake-it {
+      animation: shake 0.35s ease;
+    }
+
+    /* Жұп тап карточкасы */
+    .mem-card {
+      perspective: 900px;
+      cursor: pointer;
+    }
+
+    .mem-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mem-card.flipped .mem-inner,
+    .mem-card.matched .mem-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      border: 3.5px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .mem-front {
+      background: linear-gradient(145deg, #00AFCA, #0284C7);
+      color: #FEC50C;
+    }
+
+    .mem-back {
+      background: #FFFDF2;
+      color: var(--ink);
+      transform: rotateY(180deg);
+    }
+
+    .mem-card.matched .mem-back {
+      background: #D1FAE5;
+      border-color: #065F46;
+    }
+
+    /* Ойын canvas контейнері */
+    canvas.game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #00AFCA 0%, #58D8EB 65%, #FDE68A 100%);
+      touch-action: none;
+    }
+
+    /* Ұлттық ою-өрнек жолағы */
+    .ornament-strip {
+      height: 18px;
+      background-image: radial-gradient(circle at 12px 9px, #FEC50C 5px, transparent 6px),
+                        radial-gradient(circle at 24px 9px, #FFFFFF 3px, transparent 4px);
+      background-size: 36px 18px;
+      background-color: #008EA8;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+    }
+  </style>
+</head>
+<body class="pb-10">
+
+  <!-- Фондағы сәндік бұлттар мен алтын күн -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <svg class="spin-sun absolute -top-16 -right-16 w-48 h-48 sm:w-64 sm:h-64 opacity-80" viewBox="0 0 200 200">
+      <g fill="#FEC50C" stroke="#12263A" stroke-width="4">
+        <circle cx="100" cy="100" r="44"/>
+        <polygon points="100,10 110,44 90,44"/>
+        <polygon points="100,190 110,156 90,156"/>
+        <polygon points="10,100 44,90 44,110"/>
+        <polygon points="190,100 156,90 156,110"/>
+        <polygon points="36,36 66,52 52,66"/>
+        <polygon points="164,164 134,148 148,134"/>
+        <polygon points="164,36 148,66 134,52"/>
+        <polygon points="36,164 52,134 66,148"/>
+      </g>
+    </svg>
+
+    <svg class="float-cloud absolute top-14 left-4 w-28 sm:w-36 opacity-90" viewBox="0 0 140 60">
+      <path d="M25,50 H112 A20,20 0 0,0 112,12 A28,28 0 0,0 60,10 A22,22 0 0,0 25,50 Z" fill="#FFFFFF" stroke="#12263A" stroke-width="4"/>
+    </svg>
+
+    <svg class="float-cloud absolute top-40 right-8 w-24 sm:w-32 opacity-85" style="animation-delay: -2.5s;" viewBox="0 0 140 60">
+      <path d="M25,50 H112 A20,20 0 0,0 112,12 A28,28 0 0,0 60,10 A22,22 0 0,0 25,50 Z" fill="#FFFFFF" stroke="#12263A" stroke-width="4"/>
+    </svg>
+  </div>
+
+  <!-- Жоғарғы мерекелік панель -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-4">
+    <div class="toon-card bg-gradient-to-r from-[#00AFCA] via-[#06B6D4] to-[#0284C7] text-white p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Мультяжды Қазақстан туы белгішесі -->
+        <div class="w-14 h-10 sm:w-16 sm:h-11 rounded-xl border-[3px] border-[#12263A] bg-[#00AFCA] shadow-[0_3px_0_#12263A] flex items-center justify-center shrink-0 relative overflow-hidden">
+          <div class="w-1.5 h-full bg-[#FEC50C] absolute left-1"></div>
+          <svg viewBox="0 0 40 30" class="w-9 h-7 ml-1">
+            <circle cx="20" cy="13" r="5.5" fill="#FEC50C"/>
+            <path d="M8,21 Q20,27 32,21 Q20,23 8,21 Z" fill="#FEC50C"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black leading-tight drop-shadow-[0_2px_0_#12263A]">
+            16 Желтоқсан — Тәуелсіздік күні!
+          </h1>
+          <p class="text-xs sm:text-sm font-extrabold text-[#FEF08A]">
+            4-сыныпқа арналған 5 көңілді мультяжды ойын
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <div class="toon-badge bg-[#FEC50C] text-[#12263A] px-3.5 py-1.5 font-black text-sm sm:text-base flex items-center gap-1.5" title="Жалпы жиналған жұлдыздар">
+          <span>⭐</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="soundToggleBtn" type="button" class="toon-btn bg-white text-[#12263A] px-3 py-1.5 text-sm sm:text-base" title="Дыбысты қосу / өшіру">
+          🔊
+        </button>
+        <button id="homeBtn" type="button" class="toon-btn bg-[#FF5A5F] text-white px-3.5 py-1.5 text-sm sm:text-base hidden">
+          🏠 Мәзір
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ornament-strip mt-3 relative z-10"></div>
+
+  <!-- Негізгі мазмұн аймағы -->
+  <main class="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-5 mt-5">
+
+    <!-- БАСТЫ МӘЗІР: 5 ойын таңдау -->
+    <section id="menuView" class="pop-in">
+      <div class="toon-card bg-[#FFFDF2] p-4 sm:p-5 mb-5 text-center">
+        <p class="text-base sm:text-xl font-black text-[#12263A]">
+          Сәлем, жас дос! 🦅 Ойын таңдап, <span class="text-[#0284C7]">алтын жұлдыздар</span> жина!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- 1-ойын -->
+        <button type="button" data-open-game="quiz" class="toon-card p-4 sm:p-5 text-left bg-gradient-to-br from-[#FEF08A] to-[#FDE047] hover:-translate-y-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="toon-badge bg-white px-3 py-1 text-xs font-black">1-ОЙЫН</span>
+              <span class="text-4xl">🏆</span>
+            </div>
+            <h2 class="text-xl font-black mb-1">Тәуелсіздік викторинасы</h2>
+            <p class="text-sm font-bold text-[#1E293B]">Рәміздер, елорда және 16 желтоқсан туралы 8 қызықты сұрақ.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="toon-badge bg-[#10B981] text-white px-3 py-1 text-xs font-black">Ойнау ▶</span>
+            <span class="text-sm font-black" id="badge-quiz">⭐ 0/3</span>
+          </div>
+        </button>
+
+        <!-- 2-ойын -->
+        <button type="button" data-open-game="memory" class="toon-card p-4 sm:p-5 text-left bg-gradient-to-br from-[#A7F3D0] to-[#34D399] hover:-translate-y-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="toon-badge bg-white px-3 py-1 text-xs font-black">2-ОЙЫН</span>
+              <span class="text-4xl">🃏</span>
+            </div>
+            <h2 class="text-xl font-black mb-1">Ұлттық жұпты тап</h2>
+            <p class="text-sm font-bold text-[#1E293B]">Домбыра, киіз үй, қыран, бәйтерек — бірдей суреттерді аш!</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="toon-badge bg-[#0284C7] text-white px-3 py-1 text-xs font-black">Ойнау ▶</span>
+            <span class="text-sm font-black" id="badge-memory">⭐ 0/3</span>
+          </div>
+        </button>
+
+        <!-- 3-ойын -->
+        <button type="button" data-open-game="catcher" class="toon-card p-4 sm:p-5 text-left bg-gradient-to-br from-[#BAE6FD] to-[#38BDF8] hover:-translate-y-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="toon-badge bg-white px-3 py-1 text-xs font-black">3-ОЙЫН</span>
+              <span class="text-4xl">🦅</span>
+            </div>
+            <h2 class="text-xl font-black mb-1">Қыран мен алтын жұлдыздар</h2>
+            <p class="text-sm font-bold text-[#1E293B]">Аспаннан түскен жұлдыздар мен күндерді ұста, қара бұлттан қаш!</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="toon-badge bg-[#FEC50C] text-[#12263A] px-3 py-1 text-xs font-black">Ойнау ▶</span>
+            <span class="text-sm font-black" id="badge-catcher">⭐ 0/3</span>
+          </div>
+        </button>
+
+        <!-- 4-ойын -->
+        <button type="button" data-open-game="word" class="toon-card p-4 sm:p-5 text-left bg-gradient-to-br from-[#DDD6FE] to-[#A78BFA] hover:-translate-y-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="toon-badge bg-white px-3 py-1 text-xs font-black">4-ОЙЫН</span>
+              <span class="text-4xl">🔤</span>
+            </div>
+            <h2 class="text-xl font-black mb-1">Сөз құрастыр</h2>
+            <p class="text-sm font-bold text-[#1E293B]">Шашылған әріптерден Отан мен Тәуелсіздікке қатысты сөздерді жина.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="toon-badge bg-[#FF5A5F] text-white px-3 py-1 text-xs font-black">Ойнау ▶</span>
+            <span class="text-sm font-black" id="badge-word">⭐ 0/3</span>
+          </div>
+        </button>
+
+        <!-- 5-ойын -->
+        <button type="button" data-open-game="sort" class="toon-card p-4 sm:p-5 text-left bg-gradient-to-br from-[#FED7AA] to-[#FB923C] hover:-translate-y-1 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="toon-badge bg-white px-3 py-1 text-xs font-black">5-ОЙЫН</span>
+              <span class="text-4xl">🧺</span>
+            </div>
+            <h2 class="text-xl font-black mb-1">Дұрыс себетке сал!</h2>
+            <p class="text-sm font-bold text-[#1E293B]">Ұғымдарды «Рәміздер» және «Ұлттық мұра» себеттеріне дұрыс бөл.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="toon-badge bg-[#12263A] text-white px-3 py-1 text-xs font-black">Ойнау ▶</span>
+            <span class="text-sm font-black" id="badge-sort">⭐ 0/3</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1-ОЙЫН: ВИКТОРИНА -->
+    <section id="game-quiz" class="hidden pop-in">
+      <div class="toon-card p-4 sm:p-6 bg-[#FFFDF2]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-xl sm:text-2xl font-black">🏆 Тәуелсіздік викторинасы</h2>
+          <div class="flex gap-2">
+            <span id="quizProgress" class="toon-badge bg-[#BAE6FD] px-3 py-1 text-sm font-black">1 / 8</span>
+            <span id="quizScore" class="toon-badge bg-[#FEC50C] px-3 py-1 text-sm font-black">Ұпай: 0</span>
+          </div>
+        </div>
+
+        <div class="w-full h-4 rounded-full bg-slate-200 border-[3px] border-[#12263A] overflow-hidden mb-5">
+          <div id="quizBar" class="h-full bg-[#10B981] transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+
+        <div id="quizBody" class="bg-[#E0F7FA] border-[3.5px] border-[#12263A] rounded-3xl p-4 sm:p-6 mb-4 text-center">
+          <div id="quizEmoji" class="text-5xl sm:text-6xl mb-2">🇰🇿</div>
+          <p id="quizQuestion" class="text-lg sm:text-2xl font-black text-[#12263A]"></p>
+        </div>
+
+        <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+
+        <div id="quizFeedback" class="mt-4 text-center font-black text-base sm:text-lg min-h-[28px]"></div>
+      </div>
+    </section>
+
+    <!-- 2-ОЙЫН: ЖҰПТЫ ТАП -->
+    <section id="game-memory" class="hidden pop-in">
+      <div class="toon-card p-4 sm:p-6 bg-[#FFFDF2]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-xl sm:text-2xl font-black">🃏 Ұлттық жұпты тап</h2>
+          <div class="flex items-center gap-2">
+            <span id="memMoves" class="toon-badge bg-[#BAE6FD] px-3 py-1 text-sm font-black">Қадам: 0</span>
+            <span id="memPairs" class="toon-badge bg-[#A7F3D0] px-3 py-1 text-sm font-black">Жұп: 0 / 6</span>
+            <button id="memRestartBtn" type="button" class="toon-btn bg-[#FEC50C] px-3 py-1 text-sm">🔄 Қайта</button>
+          </div>
+        </div>
+
+        <div id="memoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- 3-ОЙЫН: ҚЫРАН МЕН АЛТЫН ЖҰЛДЫЗДАР (CANVAS) -->
+    <section id="game-catcher" class="hidden pop-in">
+      <div class="toon-card p-4 sm:p-5 bg-[#FFFDF2]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-xl sm:text-2xl font-black">🦅 Қыран мен алтын жұлдыздар</h2>
+          <div class="flex items-center gap-2">
+            <span id="catchScore" class="toon-badge bg-[#FEC50C] px-3 py-1 text-sm font-black">Ұпай: 0</span>
+            <span id="catchTime" class="toon-badge bg-[#BAE6FD] px-3 py-1 text-sm font-black">Уақыт: 30с</span>
+            <span id="catchLives" class="toon-badge bg-[#FECACA] px-3 py-1 text-sm font-black">❤️❤️❤️</span>
+          </div>
+        </div>
+
+        <!-- Басқару батырмалары canvas-тың сыртында жоғарғы ортада -->
+        <div class="flex justify-center gap-3 mb-3">
+          <button id="catchStartBtn" type="button" class="toon-btn bg-[#10B981] text-white px-5 py-2 text-sm sm:text-base">
+            ▶ Бастау
+          </button>
+          <button id="catchLeftBtn" type="button" class="toon-btn bg-[#38BDF8] text-[#12263A] px-5 py-2 text-base">
+            ⬅ Солға
+          </button>
+          <button id="catchRightBtn" type="button" class="toon-btn bg-[#38BDF8] text-[#12263A] px-5 py-2 text-base">
+            Оңға ➡
+          </button>
+        </div>
+
+        <div class="w-full h-[320px] sm:h-[380px] relative">
+          <canvas id="catcherCanvas" class="game-canvas"></canvas>
+        </div>
+        <p class="text-center text-xs sm:text-sm font-extrabold text-slate-600 mt-2">
+          Саусақпен/тышқанмен жылжыт немесе ⬅ ➡ пернелерін бас!
+        </p>
+      </div>
+    </section>
+
+    <!-- 4-ОЙЫН: СӨЗ ҚҰРАСТЫР -->
+    <section id="game-word" class="hidden pop-in">
+      <div class="toon-card p-4 sm:p-6 bg-[#FFFDF2] text-center">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-xl sm:text-2xl font-black">🔤 Сөз құрастыр</h2>
+          <div class="flex items-center gap-2">
+            <span id="wordProgress" class="toon-badge bg-[#DDD6FE] px-3 py-1 text-sm font-black">1 / 5</span>
+            <span id="wordScore" class="toon-badge bg-[#FEC50C] px-3 py-1 text-sm font-black">Ұпай: 0</span>
+          </div>
+        </div>
+
+        <div class="bg-[#F3E8FF] border-[3.5px] border-[#12263A] rounded-3xl p-4 sm:p-5 mb-5">
+          <div id="wordEmoji" class="text-5xl mb-2">🏛️</div>
+          <p id="wordHint" class="text-base sm:text-xl font-black text-[#12263A]"></p>
+        </div>
+
+        <!-- Құрастырылып жатқан әріп орындары -->
+        <div id="wordSlots" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-5"></div>
+
+        <!-- Шашылған әріп батырмалары -->
+        <div id="wordLetters" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-5"></div>
+
+        <div class="flex justify-center gap-3">
+          <button id="wordClearBtn" type="button" class="toon-btn bg-[#FDE047] px-4 py-2 text-sm sm:text-base">
+            🧹 Тазарту
+          </button>
+          <button id="wordTipBtn" type="button" class="toon-btn bg-[#38BDF8] px-4 py-2 text-sm sm:text-base">
+            💡 Көмек
+          </button>
+        </div>
+
+        <div id="wordFeedback" class="mt-3 font-black text-base sm:text-lg min-h-[28px]"></div>
+      </div>
+    </section>
+
+    <!-- 5-ОЙЫН: ДҰРЫС СЕБЕТКЕ САЛ -->
+    <section id="game-sort" class="hidden pop-in">
+      <div class="toon-card p-4 sm:p-6 bg-[#FFFDF2] text-center">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-xl sm:text-2xl font-black">🧺 Дұрыс себетке сал!</h2>
+          <div class="flex items-center gap-2">
+            <span id="sortProgress" class="toon-badge bg-[#FED7AA] px-3 py-1 text-sm font-black">1 / 8</span>
+            <span id="sortScore" class="toon-badge bg-[#FEC50C] px-3 py-1 text-sm font-black">Ұпай: 0</span>
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base font-extrabold text-slate-600 mb-3">
+          Мына карточка қай себетке жатады?
+        </p>
+
+        <div id="sortCard" class="max-w-xs mx-auto bg-gradient-to-br from-[#FEF9C3] to-[#FDE047] border-4 border-[#12263A] rounded-3xl shadow-[0_7px_0_#12263A] p-5 mb-6">
+          <div id="sortEmoji" class="text-6xl mb-2">🎵</div>
+          <div id="sortWord" class="text-2xl font-black text-[#12263A]">Әнұран</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+          <button type="button" data-basket="symbol" class="toon-btn bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white p-5 text-lg sm:text-xl flex flex-col items-center gap-1">
+            <span class="text-4xl">🇰🇿</span>
+            <span>Мемлекеттік рәміздер</span>
+          </button>
+          <button type="button" data-basket="heritage" class="toon-btn bg-gradient-to-b from-[#34D399] to-[#059669] text-white p-5 text-lg sm:text-xl flex flex-col items-center gap-1">
+            <span class="text-4xl">🏺</span>
+            <span>Ұлттық мұра</span>
+          </button>
+        </div>
+
+        <div id="sortFeedback" class="mt-4 font-black text-base sm:text-lg min-h-[28px]"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Жеңіс / хабарлама терезесі (alert() орнына) -->
+  <div id="modalOverlay" class="fixed inset-0 bg-[#12263A]/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="toon-card bg-[#FFFDF2] max-w-md w-full p-6 text-center pop-in">
+      <div id="modalEmoji" class="text-6xl mb-2">🎉</div>
+      <h3 id="modalTitle" class="text-2xl font-black mb-1">Жарайсың!</h3>
+      <div id="modalStars" class="text-4xl my-2">⭐⭐⭐</div>
+      <p id="modalText" class="text-base font-extrabold text-slate-700 mb-5"></p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="modalReplayBtn" type="button" class="toon-btn bg-[#FEC50C] text-[#12263A] px-5 py-2.5 text-base">
+          🔄 Қайта ойнау
+        </button>
+        <button id="modalMenuBtn" type="button" class="toon-btn bg-[#00AFCA] text-white px-5 py-2.5 text-base">
+          🏠 Басты мәзір
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Жалпы дыбыс жүйесі (Tone.js) — сыртқы файлдарсыз мультяжды дыбыстар
+     */
+    const SoundFX = {
+      enabled: true,
+      synth: null,
+      ensure() {
+        try {
+          if (!this.enabled || typeof Tone === "undefined") return false;
+          if (Tone.context.state !== "running") {
+            Tone.start().catch(() => {});
+          }
+          if (!this.synth) {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: "triangle" },
+              envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.2 }
+            }).toDestination();
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      },
+      click() {
+        if (!this.ensure()) return;
+        this.synth.triggerAttackRelease("C5", "0.06");
+      },
+      good() {
+        if (!this.ensure()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease("E5", "0.09", now);
+        this.synth.triggerAttackRelease("G5", "0.12", now + 0.08);
+        this.synth.triggerAttackRelease("C6", "0.18", now + 0.16);
+      },
+      bad() {
+        if (!this.ensure()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease("F3", "0.14", now);
+        this.synth.triggerAttackRelease("D3", "0.2", now + 0.12);
+      },
+      win() {
+        if (!this.ensure()) return;
+        const now = Tone.now();
+        ["C5", "E5", "G5", "C6"].forEach((note, idx) => {
+          this.synth.triggerAttackRelease(note, "0.18", now + idx * 0.1);
+        });
+      }
+    };
+
+    /**
+     * Жалпы күй және навигация
+     */
+    const AppState = {
+      activeGame: null,
+      stars: {
+        quiz: 0,
+        memory: 0,
+        catcher: 0,
+        word: 0,
+        sort: 0
+      }
+    };
+
+    const views = {
+      menu: document.getElementById("menuView"),
+      quiz: document.getElementById("game-quiz"),
+      memory: document.getElementById("game-memory"),
+      catcher: document.getElementById("game-catcher"),
+      word: document.getElementById("game-word"),
+      sort: document.getElementById("game-sort")
+    };
+
+    const homeBtn = document.getElementById("homeBtn");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const totalStarsEl = document.getElementById("totalStars");
+
+    function updateStarBadges() {
+      let sum = 0;
+      Object.keys(AppState.stars).forEach((key) => {
+        const val = AppState.stars[key];
+        sum += val;
+        const badge = document.getElementById(`badge-${key}`);
+        if (badge) badge.textContent = `⭐ ${val}/3`;
+      });
+      totalStarsEl.textContent = String(sum);
+    }
+
+    function openScreen(name) {
+      SoundFX.click();
+      stopCatcherLoop();
+      Object.values(views).forEach((el) => el.classList.add("hidden"));
+      views[name].classList.remove("hidden");
+      AppState.activeGame = name === "menu" ? null : name;
+      homeBtn.classList.toggle("hidden", name === "menu");
+
+      if (name === "quiz") initQuiz();
+      if (name === "memory") initMemory();
+      if (name === "catcher") initCatcher();
+      if (name === "word") initWordGame();
+      if (name === "sort") initSortGame();
+    }
+
+    function showResultModal(gameKey, earnedStars, title, text, emoji = "🎉") {
+      SoundFX.win();
+      if (earnedStars > AppState.stars[gameKey]) {
+        AppState.stars[gameKey] = earnedStars;
+        updateStarBadges();
+      }
+      document.getElementById("modalEmoji").textContent = emoji;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalStars").textContent =
+        "⭐".repeat(earnedStars) + "☆".repeat(Math.max(0, 3 - earnedStars));
+      document.getElementById("modalText").textContent = text;
+      const overlay = document.getElementById("modalOverlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modalOverlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    document.querySelectorAll("[data-open-game]").forEach((btn) => {
+      btn.addEventListener("click", () => openScreen(btn.dataset.openGame));
+    });
+
+    homeBtn.addEventListener("click", () => openScreen("menu"));
+    soundToggleBtn.addEventListener("click", () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      soundToggleBtn.textContent = SoundFX.enabled ? "🔊" : "🔇";
+    });
+    document.getElementById("modalReplayBtn").addEventListener("click", () => {
+      closeModal();
+      if (AppState.activeGame) openScreen(AppState.activeGame);
+    });
+    document.getElementById("modalMenuBtn").addEventListener("click", () => {
+      closeModal();
+      openScreen("menu");
+    });
+
+    /* ==========================================================
+       1-ОЙЫН: ТӘУЕЛСІЗДІК ВИКТОРИНАСЫ
+    ========================================================== */
+    const QUIZ_DATA = [
+      {
+        emoji: "📅",
+        q: "Қазақстан Тәуелсіздік күні қашан тойланады?",
+        opts: ["16 желтоқсан", "22 наурыз", "1 маусым", "6 шілде"],
+        ans: 0
+      },
+      {
+        emoji: "🏛️",
+        q: "Қазақстан Республикасының елордасы қай қала?",
+        opts: ["Алматы", "Астана", "Түркістан", "Қызылорда"],
+        ans: 1
+      },
+      {
+        emoji: "🦅",
+        q: "Мемлекеттік Туымызда күннің астында қандай құс бейнеленген?",
+        opts: ["Қарлығаш", "Аққу", "Қыран", "Тотықұс"],
+        ans: 2
+      },
+      {
+        emoji: "🎨",
+        q: "Қазақстан Туының негізгі түсі қандай?",
+        opts: ["Жасыл", "Қызыл", "Көгілдір (аспан түстес)", "Қоңыр"],
+        ans: 2
+      },
+      {
+        emoji: "🛡️",
+        q: "Елтаңбаның қақ ортасында не бейнеленген?",
+        opts: ["Шаңырақ", "Кеме", "Кітап", "Сағат"],
+        ans: 0
+      },
+      {
+        emoji: "📜",
+        q: "Қазақстан қай жылы Тәуелсіздігін алды?",
+        opts: ["1986 жылы", "1991 жылы", "1995 жылы", "2000 жылы"],
+        ans: 1
+      },
+      {
+        emoji: "🎵",
+        q: "Мемлекеттік Әнұранды қалай тыңдаймыз?",
+        opts: ["Отырып", "Оң қолды жүрек тұсына қойып, тік тұрып", "Жүгіріп", "Сөйлесіп"],
+        ans: 1
+      },
+      {
+        emoji: "🗼",
+        q: "Астана қаласының ең танымал символы қайсы?",
+        opts: ["Бәйтерек", "Эйфель мұнарасы", "Пирамида", "Колизей"],
+        ans: 0
+      }
+    ];
+
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizLocked = false;
+
+    function initQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      quizLocked = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const item = QUIZ_DATA[quizIdx];
+      document.getElementById("quizProgress").textContent = `${quizIdx + 1} / ${QUIZ_DATA.length}`;
+      document.getElementById("quizScore").textContent = `Ұпай: ${quizScore}`;
+      document.getElementById("quizBar").style.width = `${((quizIdx + 1) / QUIZ_DATA.length) * 100}%`;
+      document.getElementById("quizEmoji").textContent = item.emoji;
+      document.getElementById("quizQuestion").textContent = item.q;
+      document.getElementById("quizFeedback").textContent = "";
+
+      const optsEl = document.getElementById("quizOptions");
+      optsEl.innerHTML = "";
+      const colors = ["bg-[#FEF08A]", "bg-[#BAE6FD]", "bg-[#DDD6FE]", "bg-[#FED7AA]"];
+
+      item.opts.forEach((label, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `toon-btn ${colors[idx]} text-[#12263A] p-3.5 sm:p-4 text-base sm:text-lg text-left`;
+        btn.textContent = `${["А", "Ә", "Б", "В"][idx]}) ${label}`;
+        btn.addEventListener("click", () => handleQuizAnswer(idx, btn));
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selected, btn) {
+      if (quizLocked) return;
+      quizLocked = true;
+      const item = QUIZ_DATA[quizIdx];
+      const fb = document.getElementById("quizFeedback");
+
+      if (selected === item.ans) {
+        quizScore++;
+        SoundFX.good();
+        btn.classList.remove("bg-[#FEF08A]", "bg-[#BAE6FD]", "bg-[#DDD6FE]", "bg-[#FED7AA]");
+        btn.classList.add("bg-[#34D399]", "text-white");
+        fb.textContent = "Өте дұрыс! Жарайсың! ⭐";
+        fb.className = "mt-4 text-center font-black text-base sm:text-lg text-emerald-700";
+      } else {
+        SoundFX.bad();
+        btn.classList.remove("bg-[#FEF08A]", "bg-[#BAE6FD]", "bg-[#DDD6FE]", "bg-[#FED7AA]");
+        btn.classList.add("bg-[#FF5A5F]", "text-white", "shake-it");
+        fb.textContent = `Дұрыс жауап: ${item.opts[item.ans]}`;
+        fb.className = "mt-4 text-center font-black text-base sm:text-lg text-rose-600";
+      }
+
+      document.getElementById("quizScore").textContent = `Ұпай: ${quizScore}`;
+      setTimeout(() => {
+        quizIdx++;
+        quizLocked = false;
+        if (quizIdx < QUIZ_DATA.length) {
+          renderQuizQuestion();
+        } else {
+          const stars = quizScore >= 7 ? 3 : quizScore >= 5 ? 2 : 1;
+          showResultModal(
+            "quiz",
+            stars,
+            "Викторина аяқталды!",
+            `Сен ${QUIZ_DATA.length} сұрақтың ${quizScore}-ына дұрыс жауап бердің!`,
+            "🏆"
+          );
+        }
+      }, 950);
+    }
+
+    /* ==========================================================
+       2-ОЙЫН: ҰЛТТЫҚ ЖҰПТЫ ТАП (MEMORY)
+    ========================================================== */
+    const MEMORY_ITEMS = [
+      { id: "eagle", emoji: "🦅", label: "Қыран" },
+      { id: "dombra", emoji: "🪕", label: "Домбыра" },
+      { id: "yurt", emoji: "⛺", label: "Киіз үй" },
+      { id: "sun", emoji: "☀️", label: "Алтын күн" },
+      { id: "tulip", emoji: "🌷", label: "Қызғалдақ" },
+      { id: "tower", emoji: "🗼", label: "Бәйтерек" }
+    ];
+
+    let memFlipped = [];
+    let memMatched = 0;
+    let memMoves = 0;
+    let memBusy = false;
+
+    document.getElementById("memRestartBtn").addEventListener("click", () => {
+      SoundFX.click();
+      initMemory();
+    });
+
+    function initMemory() {
+      memFlipped = [];
+      memMatched = 0;
+      memMoves = 0;
+      memBusy = false;
+      document.getElementById("memMoves").textContent = "Қадам: 0";
+      document.getElementById("memPairs").textContent = `Жұп: 0 / ${MEMORY_ITEMS.length}`;
+
+      const deck = [...MEMORY_ITEMS, ...MEMORY_ITEMS].sort(() => Math.random() - 0.5);
+      const grid = document.getElementById("memoryGrid");
+      grid.innerHTML = "";
+
+      deck.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "mem-card h-28 sm:h-32";
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <div class="mem-inner">
+            <div class="mem-face mem-front">
+              <span class="text-3xl sm:text-4xl">✨</span>
+            </div>
+            <div class="mem-face mem-back">
+              <span class="text-4xl sm:text-5xl leading-none mb-1">${item.emoji}</span>
+              <span class="text-xs sm:text-sm font-black">${item.label}</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => flipMemCard(card));
+        grid.appendChild(card);
+      });
+    }
+
+    function flipMemCard(card) {
+      if (memBusy || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+      SoundFX.click();
+      card.classList.add("flipped");
+      memFlipped.push(card);
+
+      if (memFlipped.length === 2) {
+        memMoves++;
+        document.getElementById("memMoves").textContent = `Қадам: ${memMoves}`;
+        const [a, b] = memFlipped;
+
+        if (a.dataset.id === b.dataset.id) {
+          SoundFX.good();
+          a.classList.add("matched");
+          b.classList.add("matched");
+          memFlipped = [];
+          memMatched++;
+          document.getElementById("memPairs").textContent = `Жұп: ${memMatched} / ${MEMORY_ITEMS.length}`;
+
+          if (memMatched === MEMORY_ITEMS.length) {
+            const stars = memMoves <= 10 ? 3 : memMoves <= 14 ? 2 : 1;
+            setTimeout(() => {
+              showResultModal(
+                "memory",
+                stars,
+                "Барлық жұп табылды!",
+                `Сен барлық 6 ұлттық жұпты ${memMoves} қадамда таптың!`,
+                "🃏"
+              );
+            }, 380);
+          }
+        } else {
+          memBusy = true;
+          SoundFX.bad();
+          setTimeout(() => {
+            a.classList.remove("flipped");
+            b.classList.remove("flipped");
+            memFlipped = [];
+            memBusy = false;
+          }, 700);
+        }
+      }
+    }
+
+    /* ==========================================================
+       3-ОЙЫН: ҚЫРАН МЕН АЛТЫН ЖҰЛДЫЗДАР (CANVAS ARCADE)
+    ========================================================== */
+    const canvas = document.getElementById("catcherCanvas");
+    const ctx = canvas.getContext("2d");
+    let catchRaf = null;
+    let catchTimerId = null;
+    let catchRunning = false;
+    let catchScore = 0;
+    let catchTime = 30;
+    let catchLives = 3;
+    let eagleX = 0.5; // 0..1 салыстырмалы орын
+    let fallingItems = [];
+    let spawnTick = 0;
+    let keysHeld = { left: false, right: false };
+
+    function resizeCatcherCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.floor(rect.width));
+      canvas.height = Math.max(240, Math.floor(rect.height));
+      drawCatcherScene();
+    }
+
+    function stopCatcherLoop() {
+      catchRunning = false;
+      if (catchRaf) cancelAnimationFrame(catchRaf);
+      if (catchTimerId) clearInterval(catchTimerId);
+      catchRaf = null;
+      catchTimerId = null;
+    }
+
+    function initCatcher() {
+      stopCatcherLoop();
+      catchScore = 0;
+      catchTime = 30;
+      catchLives = 3;
+      eagleX = 0.5;
+      fallingItems = [];
+      updateCatchHud();
+      resizeCatcherCanvas();
+    }
+
+    function startCatcher() {
+      initCatcher();
+      SoundFX.click();
+      catchRunning = true;
+      catchTimerId = setInterval(() => {
+        if (!catchRunning) return;
+        catchTime--;
+        updateCatchHud();
+        if (catchTime <= 0) {
+          finishCatcher();
+        }
+      }, 1000);
+      catchLoop();
+    }
+
+    function finishCatcher() {
+      stopCatcherLoop();
+      const stars = catchScore >= 12 ? 3 : catchScore >= 6 ? 2 : 1;
+      showResultModal(
+        "catcher",
+        stars,
+        "Қыран самғауы аяқталды!",
+        `Сен ${catchScore} алтын жұлдыз бен күн жинадың!`,
+        "🦅"
+      );
+    }
+
+    function updateCatchHud() {
+      document.getElementById("catchScore").textContent = `Ұпай: ${catchScore}`;
+      document.getElementById("catchTime").textContent = `Уақыт: ${catchTime}с`;
+      document.getElementById("catchLives").textContent =
+        "❤️".repeat(Math.max(0, catchLives)) || "🤍";
+    }
+
+    function catchLoop() {
+      if (!catchRunning) return;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      if (keysHeld.left) eagleX = Math.max(0.08, eagleX - 0.018);
+      if (keysHeld.right) eagleX = Math.min(0.92, eagleX + 0.018);
+
+      spawnTick++;
+      if (spawnTick % 26 === 0) {
+        const isBad = Math.random() < 0.28;
+        fallingItems.push({
+          x: 0.08 + Math.random() * 0.84,
+          y: -25,
+          speed: 2.6 + Math.random() * 2.1,
+          kind: isBad ? "cloud" : Math.random() < 0.5 ? "star" : "sun"
+        });
+      }
+
+      const px = eagleX * w;
+      const py = h - 46;
+
+      fallingItems = fallingItems.filter((item) => {
+        item.y += item.speed;
+        const ix = item.x * w;
+        const dist = Math.hypot(ix - px, item.y - py);
+
+        if (dist < 42) {
+          if (item.kind === "cloud") {
+            catchLives--;
+            SoundFX.bad();
+            if (catchLives <= 0) {
+              updateCatchHud();
+              finishCatcher();
+            }
+          } else {
+            catchScore += item.kind === "sun" ? 2 : 1;
+            SoundFX.good();
+          }
+          updateCatchHud();
+          return false;
+        }
+        return item.y < h + 40;
+      });
+
+      drawCatcherScene();
+      catchRaf = requestAnimationFrame(catchLoop);
+    }
+
+    function drawCatcherScene() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Аспан мен дала жолағы
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#00AFCA");
+      grad.addColorStop(0.75, "#7DD3FC");
+      grad.addColorStop(1, "#FDE68A");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Төменгі жасыл төбелер
+      ctx.fillStyle = "#34D399";
+      ctx.beginPath();
+      ctx.arc(w * 0.25, h + 30, 120, Math.PI, 0);
+      ctx.arc(w * 0.78, h + 36, 140, Math.PI, 0);
+      ctx.fill();
+
+      // Құлап жатқан заттар
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "34px serif";
+      fallingItems.forEach((item) => {
+        const glyph = item.kind === "cloud" ? "⛈️" : item.kind === "sun" ? "☀️" : "⭐";
+        ctx.fillText(glyph, item.x * w, item.y);
+      });
+
+      // Ойыншы — Қыран
+      ctx.font = "46px serif";
+      ctx.fillText("🦅", eagleX * w, h - 46);
+
+      if (!catchRunning) {
+        ctx.fillStyle = "rgba(18, 38, 58, 0.55)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 22px Nunito, sans-serif";
+        ctx.fillText("Ойнау үшін «▶ Бастау» батырмасын бас!", w / 2, h / 2);
+      }
+    }
+
+    document.getElementById("catchStartBtn").addEventListener("click", startCatcher);
+    document.getElementById("catchLeftBtn").addEventListener("click", () => {
+      eagleX = Math.max(0.08, eagleX - 0.1);
+      drawCatcherScene();
+    });
+    document.getElementById("catchRightBtn").addEventListener("click", () => {
+      eagleX = Math.min(0.92, eagleX + 0.1);
+      drawCatcherScene();
+    });
+
+    function moveEagleByPointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = (clientX - rect.left) / rect.width;
+      eagleX = Math.max(0.08, Math.min(0.92, ratio));
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (catchRunning) moveEagleByPointer(e.clientX);
+    });
+    canvas.addEventListener("touchmove", (e) => {
+      if (catchRunning && e.touches[0]) {
+        e.preventDefault();
+        moveEagleByPointer(e.touches[0].clientX);
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") keysHeld.left = true;
+      if (e.key === "ArrowRight") keysHeld.right = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft") keysHeld.left = false;
+      if (e.key === "ArrowRight") keysHeld.right = false;
+    });
+    window.addEventListener("resize", () => {
+      if (AppState.activeGame === "catcher") resizeCatcherCanvas();
+    });
+
+    /* ==========================================================
+       4-ОЙЫН: СӨЗ ҚҰРАСТЫР
+    ========================================================== */
+    const WORD_LIST = [
+      { word: "ОТАН", emoji: "❤️", hint: "Туып-өскен туған жеріміз" },
+      { word: "ҚЫРАН", emoji: "🦅", hint: "Туымызда қалықтаған еркін құс" },
+      { word: "АСТАНА", emoji: "🗼", hint: "Еліміздің бас қаласы" },
+      { word: "ӘНҰРАН", emoji: "🎵", hint: "Мемлекеттік басты ән" },
+      { word: "БІРЛІК", emoji: "🤝", hint: "Ынтымақ пен татулық сөзі" }
+    ];
+
+    let wordIdx = 0;
+    let wordScore = 0;
+    let currentGuess = [];
+    let letterPool = [];
+
+    function initWordGame() {
+      wordIdx = 0;
+      wordScore = 0;
+      loadWordRound();
+    }
+
+    function loadWordRound() {
+      const item = WORD_LIST[wordIdx];
+      currentGuess = [];
+      letterPool = item.word.split("").map((ch, idx) => ({ ch, id: idx, used: false }));
+      letterPool.sort(() => Math.random() - 0.5);
+
+      document.getElementById("wordProgress").textContent = `${wordIdx + 1} / ${WORD_LIST.length}`;
+      document.getElementById("wordScore").textContent = `Ұпай: ${wordScore}`;
+      document.getElementById("wordEmoji").textContent = item.emoji;
+      document.getElementById("wordHint").textContent = item.hint;
+      document.getElementById("wordFeedback").textContent = "";
+      renderWordUI();
+    }
+
+    function renderWordUI() {
+      const item = WORD_LIST[wordIdx];
+      const slotsEl = document.getElementById("wordSlots");
+      const lettersEl = document.getElementById("wordLetters");
+      slotsEl.innerHTML = "";
+      lettersEl.innerHTML = "";
+
+      for (let i = 0; i < item.word.length; i++) {
+        const box = document.createElement("div");
+        box.className =
+          "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-[3.5px] border-[#12263A] bg-white shadow-[0_4px_0_#12263A] flex items-center justify-center text-2xl font-black";
+        box.textContent = currentGuess[i] ? currentGuess[i].ch : "";
+        slotsEl.appendChild(box);
+      }
+
+      letterPool.forEach((obj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = obj.used;
+        btn.className =
+          "toon-btn w-12 h-12 sm:w-14 sm:h-14 bg-[#FEC50C] text-[#12263A] text-2xl flex items-center justify-center";
+        btn.textContent = obj.ch;
+        btn.addEventListener("click", () => pickWordLetter(obj));
+        lettersEl.appendChild(btn);
+      });
+    }
+
+    function pickWordLetter(obj) {
+      if (obj.used) return;
+      SoundFX.click();
+      obj.used = true;
+      currentGuess.push(obj);
+      renderWordUI();
+
+      const target = WORD_LIST[wordIdx].word;
+      if (currentGuess.length === target.length) {
+        const built = currentGuess.map((x) => x.ch).join("");
+        const fb = document.getElementById("wordFeedback");
+        if (built === target) {
+          wordScore++;
+          SoundFX.good();
+          fb.textContent = `Керемет! «${target}» сөзі дұрыс! ⭐`;
+          fb.className = "mt-3 font-black text-base sm:text-lg text-emerald-700";
+          setTimeout(() => {
+            wordIdx++;
+            if (wordIdx < WORD_LIST.length) {
+              loadWordRound();
+            } else {
+              const stars = wordScore >= 4 ? 3 : wordScore >= 2 ? 2 : 1;
+              showResultModal(
+                "word",
+                stars,
+                "Сөз шебері!",
+                `Сен барлық ${WORD_LIST.length} сөзді сәтті құрастырдың!`,
+                "🔤"
+              );
+            }
+          }, 850);
+        } else {
+          SoundFX.bad();
+          fb.textContent = "Қайта байқап көр! Әріптерді ретімен қой.";
+          fb.className = "mt-3 font-black text-base sm:text-lg text-rose-600";
+          setTimeout(() => {
+            currentGuess = [];
+            letterPool.forEach((x) => (x.used = false));
+            renderWordUI();
+          }, 650);
+        }
+      }
+    }
+
+    document.getElementById("wordClearBtn").addEventListener("click", () => {
+      SoundFX.click();
+      currentGuess = [];
+      letterPool.forEach((x) => (x.used = false));
+      renderWordUI();
+    });
+
+    document.getElementById("wordTipBtn").addEventListener("click", () => {
+      const target = WORD_LIST[wordIdx].word;
+      const nextChar = target[currentGuess.length];
+      if (!nextChar) return;
+      const found = letterPool.find((x) => !x.used && x.ch === nextChar);
+      if (found) pickWordLetter(found);
+    });
+
+    /* ==========================================================
+       5-ОЙЫН: ДҰРЫС СЕБЕТКЕ САЛ
+    ========================================================== */
+    const SORT_ITEMS = [
+      { emoji: "🇰🇿", word: "Мемлекеттік Ту", cat: "symbol" },
+      { emoji: "🪕", word: "Домбыра", cat: "heritage" },
+      { emoji: "🛡️", word: "Елтаңба", cat: "symbol" },
+      { emoji: "⛺", word: "Киіз үй", cat: "heritage" },
+      { emoji: "🎵", word: "Әнұран", cat: "symbol" },
+      { emoji: "🥣", word: "Бауырсақ", cat: "heritage" },
+      { emoji: "🦅", word: "Алтын қыран (Тудағы)", cat: "symbol" },
+      { emoji: "🐎", word: "Бәйге ойыны", cat: "heritage" }
+    ];
+
+    let sortIdx = 0;
+    let sortScore = 0;
+    let sortLocked = false;
+
+    function initSortGame() {
+      sortIdx = 0;
+      sortScore = 0;
+      sortLocked = false;
+      renderSortCard();
+    }
+
+    function renderSortCard() {
+      const item = SORT_ITEMS[sortIdx];
+      document.getElementById("sortProgress").textContent = `${sortIdx + 1} / ${SORT_ITEMS.length}`;
+      document.getElementById("sortScore").textContent = `Ұпай: ${sortScore}`;
+      document.getElementById("sortEmoji").textContent = item.emoji;
+      document.getElementById("sortWord").textContent = item.word;
+      document.getElementById("sortFeedback").textContent = "";
+    }
+
+    document.querySelectorAll("[data-basket]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (sortLocked) return;
+        sortLocked = true;
+        const item = SORT_ITEMS[sortIdx];
+        const fb = document.getElementById("sortFeedback");
+        const card = document.getElementById("sortCard");
+
+        if (btn.dataset.basket === item.cat) {
+          sortScore++;
+          SoundFX.good();
+          fb.textContent = "Дәл таптың! Себетке дұрыс түсті! ⭐";
+          fb.className = "mt-4 font-black text-base sm:text-lg text-emerald-700";
+        } else {
+          SoundFX.bad();
+          card.classList.add("shake-it");
+          setTimeout(() => card.classList.remove("shake-it"), 350);
+          fb.textContent =
+            item.cat === "symbol"
+              ? "Бұл — Мемлекеттік рәміздерге жатады!"
+              : "Бұл — Ұлттық мұраға жатады!";
+          fb.className = "mt-4 font-black text-base sm:text-lg text-rose-600";
+        }
+
+        document.getElementById("sortScore").textContent = `Ұпай: ${sortScore}`;
+        setTimeout(() => {
+          sortIdx++;
+          sortLocked = false;
+          if (sortIdx < SORT_ITEMS.length) {
+            renderSortCard();
+          } else {
+            const stars = sortScore >= 7 ? 3 : sortScore >= 5 ? 2 : 1;
+            showResultModal(
+              "sort",
+              stars,
+              "Тамаша сұрыптау!",
+              `Сен ${SORT_ITEMS.length} карточканың ${sortScore}-ын дұрыс себетке салдың!`,
+              "🧺"
+            );
+          }
+        }, 850);
+      });
+    });
+
+    window.onload = function () {
+      updateStarBadges();
+    };
+  </script>
+</body>
+</html>
